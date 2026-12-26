@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Exact verifier for the certified Einstein metrics on the graphs B_{g,q}.
 
-This file is the whole trusted code base of the computer-assisted theorem.  It
-uses only the Python standard library and exact rational arithmetic, it rebuilds
-the graph from (g, q), and it takes nothing else in a certificate for granted.
+This is an independent check of results that the paper proves without a computer: the
+classification of Einstein metrics on unicyclic graphs and the closed form for trees
+attached at one vertex.  The file uses only the Python standard library and exact
+rational arithmetic, it rebuilds the graph from (g, q), and it takes nothing else in a
+certificate for granted.
 
 What is proved for a graph G when ``verify`` returns
 ----------------------------------------------------

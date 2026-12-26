@@ -1,29 +1,8 @@
-# The Lin–Lu–Yau Ricci flow without surgery: code and certificates
+# The Lin–Lu–Yau Ricci flow without surgery: numerical companion
 
-Companion code for the paper of the same name by Giorgio Micaletto. It contains the
-computer-assisted part of Theorem F and the numerical experiments.
-
-## Check the computer-assisted theorem
-
-```
-python verify_certificates.py
-```
-
-This needs Python 3.10 or later and nothing else: the verifier uses only the standard library and
-exact rational arithmetic, and takes about 15 seconds. For every 4 ≤ g ≤ 60 and q = 2, 3, 4 it
-proves that the graph B<sub>g,q</sub> (the cycle C<sub>g</sub>, a vertex h joined to one cycle
-vertex, and q leaves at h) carries a discrete Einstein metric, that this metric is unique up to
-scaling among all positive weightings, and that it is unbalanced. It also proves the lower bounds
-for the defect strength λ<sub>∞</sub>.
-
-`verify_certificates.py` is the only file that has to be trusted. It rebuilds each graph from
-(g, q) and takes nothing else in a certificate for granted. The comment at the top of the file
-states what is checked and why that suffices.
-
-There are two kinds of certificate. For g ≠ 4, 6 the metric lies in the interior of a linear piece
-of the flow (`interior`). For g = 4 and g = 6 the reflection symmetry of the graph forces it onto
-an interface between linear pieces (`interface`). The verifier then accepts an equality only if it
-follows from that symmetry.
+Numerical experiments and exact checks for the paper of the same name by Giorgio Micaletto. All
+theorems of the paper are proved without a computer. The code illustrates them and checks them
+independently.
 
 ## Reproduce everything
 
@@ -35,25 +14,39 @@ make test
 
 | Item | Command | Output |
 |---|---|---|
-| Certificates for Theorem F | `python sweep.py` | `certificates/B_*`, `results/sweep_q*.jsonl` |
-| Lower bounds for λ<sub>∞</sub> | `python lambda_inf.py` | `certificates/lambda_inf_q*.json` |
-| One graph, here B<sub>12,2</sub> | `python certify.py 12 2 -o out.json` | `out.json` |
-| Checks of statements proved in the paper | `python experiments/checks.py` | `results/checks.json` |
-| Convergence runs | `python experiments/convergence.py` | `results/convergence.json` |
+| Existence and uniqueness of Einstein metrics on random graphs | `python experiments/existence.py` | `results/existence.json` |
 | Flow from arbitrary initial data | `python experiments/extensions.py` | `results/extensions.json` |
+| Checks of the lemmas and formulas | `python experiments/checks.py` | `results/checks.json` |
+| Convergence runs | `python experiments/convergence.py` | `results/convergence.json` |
 | Effect of the solver tolerance on C<sub>6</sub> | `python experiments/lp_tolerance.py` | printed |
+| Exact certificates for the graphs B<sub>g,q</sub> | `python sweep.py` | `certificates/B_*`, `results/sweep_q*.jsonl` |
+| Lower bounds for λ<sub>∞</sub> | `python lambda_inf.py` | `certificates/lambda_inf_q*.json` |
 | Figure 1 | `python experiments/figure.py` | `results/fig_flow.pdf` |
-| LaTeX tables | `python experiments/tables.py` | `results/table_*.tex` |
+| LaTeX tables of the supplement | `python experiments/tables.py` | `results/table_*.tex` |
 
 All random choices are seeded. With other library versions the certificate files can differ in
 their last digits; they are verified exactly in any case. Tested with Python 3.10, 3.12 and 3.13.
 
-## How it works
+## Exact certificates
 
-`certify.py` proposes and `verify_certificates.py` decides. The proposer works in floating point: it
-finds the active optimal transport plans and shortest paths at the current point, reads off the
-linear piece A of the flow, moves to the Perron vector of A, and repeats until the verifier accepts.
-For all graphs here the first round succeeds.
+```
+python verify_certificates.py
+```
+
+This needs Python 3.10 or later and nothing else: the verifier uses only the standard library and
+exact rational arithmetic, and takes about 15 seconds. For every 4 ≤ g ≤ 60 and q = 2, 3, 4 it
+proves that the graph B<sub>g,q</sub> (the cycle C<sub>g</sub>, a vertex h joined to one cycle
+vertex, and q leaves at h) carries a discrete Einstein metric, that this metric is unique up to
+scaling, and that it is unbalanced. It is an independent check of the classification of unicyclic
+graphs and of the closed form for trees attached at one vertex (`llyflow/closed_form.py`).
+
+The verifier rebuilds each graph from (g, q) and takes nothing else in a certificate for granted. The
+comment at the top of the file states what is checked and why that suffices. `certify.py` proposes the
+certificates in floating point and need not be trusted. For g = 4 and g = 6 the reflection symmetry
+of the graph forces the metric onto an interface between linear pieces of the flow; there the
+verifier accepts an equality only if it follows from that symmetry.
+
+## How the curvature is computed
 
 The curvature of an edge is computed from the optimal transport problem at idleness 1/2, which
 determines the Lin–Lu–Yau curvature (Liu and Yang, arXiv:2608.05939). For the simple random walk this
@@ -70,11 +63,11 @@ second one.
 ## Layout
 
 ```
-verify_certificates.py   exact verifier (standard library only)
-certify.py, sweep.py     proposer, and the run over all graphs
-lambda_inf.py            bounds for the infinite line
-llyflow/                 graphs, curvature, flow (floating point)
+llyflow/                 graphs, curvature, flow, closed form (floating point)
 experiments/             numerical experiments, figure, tables
+verify_certificates.py   exact verifier (standard library only)
+certify.py, sweep.py     proposer of certificates, and the run over all B_{g,q}
+lambda_inf.py            bounds for the infinite line
 certificates/            171 graphs and 3 bounds; B_12_2.json is uncompressed
 results/                 output of the scripts
 tests/                   includes tests that corrupted certificates are rejected

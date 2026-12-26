@@ -5,7 +5,6 @@ Writes results/checks.json.  Usage:  python experiments/checks.py
 """
 import json
 import sys
-from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -123,32 +122,6 @@ def formulas(rng):
     report("formula on the pendant triangle", weightings=3000, max_error=f"{err:.0e}")
 
 
-def final_classes(rng, g=6):
-    """Digraphs of the 2^6 balanced/wrap patterns on C_6, and the cells at the uniform metric."""
-    def arcs(j, wrap):
-        near = {(j - 1) % g, j, (j + 1) % g}
-        return set(range(g)) - near if wrap else near - {j}
-
-    def finals(pattern):
-        reach = []
-        for j in range(g):
-            seen, todo = {j}, [j]
-            while todo:
-                i = todo.pop()
-                for f in arcs(i, pattern[i]) - seen:
-                    seen.add(f)
-                    todo.append(f)
-            reach.append(seen)
-        return {frozenset(r) for j, r in enumerate(reach) if all(j in reach[i] for i in r)}
-
-    patterns = list(product((0, 1), repeat=g))
-    cells = {tuple((windows(g, a) > a.sum() / 2).astype(int))
-             for a in (1 + 1e-3 * rng.standard_normal(g) for _ in range(5000))}
-    report("patterns on C6", patterns=len(patterns),
-           with_one_final_class=sum(len(finals(p)) == 1 for p in patterns), open_cells=len(cells),
-           reducible_cells=sum(finals(p) != {frozenset(range(g))} for p in cells))
-
-
 def example_c8():
     G = gr.cycle_with_leaves(8)
     ev, V = np.linalg.eigh(tree_matrix(G))
@@ -169,7 +142,7 @@ def forman_limit():
 if __name__ == "__main__":
     rng = np.random.default_rng(20261226)
     for check in (two_routes, superadditivity, cooperativity, cooperativity_extended,
-                  curvature_bound, formulas, final_classes):
+                  curvature_bound, formulas):
         check(rng)
     example_c8()
     forman_limit()

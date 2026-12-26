@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it together with the paper it accompanies."
 type: software
-title: "The Lin–Lu–Yau Ricci flow without surgery: code and certificates"
+title: "The Lin–Lu–Yau Ricci flow without surgery: numerical companion"
 authors:
   - family-names: Micaletto
     given-names: Giorgio

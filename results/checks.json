@@ -71,12 +71,6 @@
   "weightings": 3000,
   "max_error": "2e-15"
  },
- "patterns on C6": {
-  "patterns": 64,
-  "with_one_final_class": 64,
-  "open_cells": 8,
-  "reducible_cells": 6
- },
  "C8 with a leaf": {
   "cycle": [
    0.1529,
