@@ -14,6 +14,7 @@ all:
 	$(PYTHON) verify_certificates.py
 	$(PYTHON) experiments/checks.py
 	$(PYTHON) experiments/convergence.py
+	$(PYTHON) experiments/existence.py
 	$(PYTHON) experiments/extensions.py
 	$(PYTHON) experiments/lp_tolerance.py
 	$(PYTHON) experiments/figure.py

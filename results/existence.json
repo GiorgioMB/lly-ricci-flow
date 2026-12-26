@@ -1,0 +1,144 @@
+{
+ "general graphs": {
+  "lumpable, |E|<=2|V|-3: none": 62,
+  "lumpable, |E|<=2|V|-3: several": 7,
+  "lumpable, |E|<=2|V|-3: unique": 5,
+  "lumpable, |E|>2|V|-3: none": 53,
+  "lumpable, |E|>2|V|-3: several": 9,
+  "lumpable, |E|>2|V|-3: unique": 1,
+  "not lumpable, |E|<=2|V|-3: unique": 90,
+  "not lumpable, |E|>2|V|-3: unique": 13
+ },
+ "collapse": {
+  "graphs": 60,
+  "collapse along a lumpable partition": 60
+ },
+ "unicyclic graphs": {
+  "g=3, k=1": {
+   "einstein": {
+    "none": 12
+   },
+   "smallest_slack": 0.0
+  },
+  "g=3, k=2": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.0
+  },
+  "g=3, k=3": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.103584
+  },
+  "g=4, k=1": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.238415
+  },
+  "g=4, k=2": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.180991
+  },
+  "g=4, k=3": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.240363
+  },
+  "g=4, k=4": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.321848
+  },
+  "g=5, k=1": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.407604
+  },
+  "g=5, k=2": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.359646
+  },
+  "g=5, k=3": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.417491
+  },
+  "g=5, k=4": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.457674
+  },
+  "g=6, k=1": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.52363
+  },
+  "g=6, k=2": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.462431
+  },
+  "g=6, k=3": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.539718
+  },
+  "g=6, k=4": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.558582
+  },
+  "g=7, k=1": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.544431
+  },
+  "g=7, k=2": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.475776
+  },
+  "g=7, k=3": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.548774
+  },
+  "g=7, k=4": {
+   "einstein": {
+    "unique": 12
+   },
+   "smallest_slack": 0.571524
+  }
+ },
+ "closed form": {
+  "graphs": 400,
+  "balanced": 67,
+  "unbalanced": 333,
+  "largest_error": "2e-16"
+ },
+ "circulant: largest |K|": {
+  "1.0": 0.0,
+  "1.25": 0.0,
+  "1.5": 0.0,
+  "1.6": 0.05
+ }
+}

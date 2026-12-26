@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks of three statements about the flow from arbitrary initial data and near interfaces.
+"""Checks of statements about the flow from arbitrary initial data and near interfaces.
 
 1. Ratios.  For every positive initial weighting, geodesic or not, each ratio
    w_e / d_w(x, y) >= 1 is non-increasing.  (On a shortest path every edge is geodesic, so
@@ -9,6 +9,10 @@
    whose transition probabilities depend on the lengths.
 2. Order gap.  Phi_t(v) - Phi_t(u) >= exp(-2t) (v - u) for u <= v in the geodesic cone.
 3. C_6.  The explicit solution; it converges like t exp(-3t/2).
+4. Shadowing.  The metric closure of a trajectory stays between v and prod_e R_e(0) v, where v is
+   the geodesic flow started from the metric closure of w(0) and R_e are the ratios of 1.
+5. Attraction.  If the Einstein metric is unique and strictly geodesic, trajectories from
+   non-geodesic starts become geodesic in finite time and converge to it.
 
 Writes results/extensions.json.  Usage:  python experiments/extensions.py
 """
@@ -23,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from llyflow import graphs as gr
 from llyflow.curvature import SimpleWalk, calK_lp, distances, edge_distances
-from llyflow.flow import random_geodesic, ratios, rk4_step
+from llyflow.flow import hilbert, random_geodesic, ratios, rk4_step, trajectory
 
 FAMILY = [gr.triangle_with_leaf(), gr.cycle(4), gr.cycle(5), gr.cycle(6), gr.complete(4),
           gr.k4_minus_edge(), gr.bowtie(), gr.wheel(5), gr.petersen(), gr.broom(6, 2),
@@ -126,10 +130,49 @@ def c6_check(rng, h=0.005, T=6.0):
     return {"max_error_against_integration": err}
 
 
+def closure(G, w):
+    return edge_distances(G, distances(G, w))
+
+
+def shadowing(rng, starts=4, T=5.0, h=0.02):
+    low, high = np.inf, 0.0
+    for G in FAMILY:
+        walk = SimpleWalk(G)
+        for _ in range(starts):
+            w = wild(G, rng)
+            v, factor = closure(G, w), float(np.prod(ratios(G, w)))
+            for _ in range(round(T / h)):
+                w, v = (rk4_step(lambda z: -walk.K(z), z, h) for z in (w, v))
+                q = closure(G, w) / v
+                low, high = min(low, float(q.min())), max(high, float(q.max()) / factor)
+    return {"smallest_quotient": low, "largest_quotient_over_factor": high}
+
+
+def attraction(rng, starts=4, h=0.05):
+    out = {}
+    for G, T in ((gr.cycle(5), 40), (gr.cycle(6), 25), (gr.sun(4, 3), 60), (gr.broom(4, 2), 45),
+                 (gr.broom(6, 2), 80), (gr.cycle_with_leaves(8), 110)):
+        limit = trajectory(G, np.ones(G.m), 250, h=0.1, every=2500)[1][-1]
+        walk, last, bad, worst = SimpleWalk(G), 0.0, 0, 0.0
+        for _ in range(starts):
+            w = wild(G, rng, 3.0)
+            bad += int((ratios(G, w) > 1 + 1e-9).sum())
+            for n in range(1, round(T / h) + 1):
+                w = rk4_step(lambda z: -walk.K(z), w, h)
+                w = w / w.sum()
+                if ratios(G, w).max() > 1 + 1e-9:
+                    last = max(last, n * h)
+            worst = max(worst, hilbert(w, limit))
+        out[G.name] = {"non_geodesic_edges_at_0": bad, "geodesic_after": round(last, 2),
+                       "distance_to_limit": f"{worst:.0e}"}
+    return out
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(20261226)
     out = {}
-    for f in (ratios_continuous, ratios_discrete, ratios_other_walks, order_gap, c6_check):
+    for f in (ratios_continuous, ratios_discrete, ratios_other_walks, order_gap, c6_check,
+              shadowing, attraction):
         out[f.__name__] = f(rng)
         print(f"{f.__name__}: {out[f.__name__]}")
     (ROOT / "results" / "extensions.json").write_text(json.dumps(out, indent=1) + "\n", encoding="ascii")

@@ -22,5 +22,41 @@
  },
  "c6_check": {
   "max_error_against_integration": 3.037126106164578e-11
+ },
+ "shadowing": {
+  "smallest_quotient": 0.9999999999999979,
+  "largest_quotient_over_factor": 1.000000000000001
+ },
+ "attraction": {
+  "C5": {
+   "non_geodesic_edges_at_0": 2,
+   "geodesic_after": 1.85,
+   "distance_to_limit": "6e-12"
+  },
+  "C6": {
+   "non_geodesic_edges_at_0": 3,
+   "geodesic_after": 0.3,
+   "distance_to_limit": "4e-15"
+  },
+  "S_4_3": {
+   "non_geodesic_edges_at_0": 4,
+   "geodesic_after": 0.9,
+   "distance_to_limit": "2e-11"
+  },
+  "B_4_2": {
+   "non_geodesic_edges_at_0": 3,
+   "geodesic_after": 4.75,
+   "distance_to_limit": "9e-14"
+  },
+  "B_6_2": {
+   "non_geodesic_edges_at_0": 2,
+   "geodesic_after": 0.9,
+   "distance_to_limit": "8e-13"
+  },
+  "C8+leaves(0,)": {
+   "non_geodesic_edges_at_0": 1,
+   "geodesic_after": 0.15,
+   "distance_to_limit": "1e-13"
+  }
  }
 }
