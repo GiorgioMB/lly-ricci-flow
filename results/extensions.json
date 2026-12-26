@@ -1,0 +1,26 @@
+{
+ "ratios_continuous": {
+  "starts": 66,
+  "largest_increase": 7.105427357601002e-15,
+  "non_geodesic_edges_at_0": 116,
+  "at_T": 44
+ },
+ "ratios_discrete": {
+  "steps": 4996,
+  "largest_relative_increase": 5.949396941356908e-16
+ },
+ "ratios_other_walks": {
+  "inverse": {
+   "largest_increase": 8.881784197001252e-16
+  },
+  "weight": {
+   "largest_increase": 0.0
+  }
+ },
+ "order_gap": {
+  "smallest_ratio_to_the_bound": 1.0100501672938822
+ },
+ "c6_check": {
+  "max_error_against_integration": 3.037126106164578e-11
+ }
+}
