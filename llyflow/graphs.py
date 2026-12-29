@@ -115,6 +115,12 @@ def wheel(k):
     return Graph(k + 1, cycle_edges(k) + [(v, k) for v in range(k)], f"W{k}")
 
 
+def circulant(n, steps):
+    """The graph on Z/n with x ~ x + s and x ~ x - s for every step s."""
+    edges = {tuple(sorted((x, (x + s) % n))) for x in range(n) for s in steps}
+    return Graph(n, sorted(edges), f"Z/{n}{tuple(steps)}")
+
+
 def petersen():
     e = [(i, (i + 1) % 5) for i in range(5)]
     e += [(i, i + 5) for i in range(5)]

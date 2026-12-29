@@ -14,7 +14,7 @@ make test
 
 | Item | Command | Output |
 |---|---|---|
-| Existence and uniqueness of Einstein metrics on random graphs | `python experiments/existence.py` | `results/existence.json` |
+| Existence and uniqueness of Einstein metrics on random graphs, and a graph where they are not unique | `python experiments/existence.py` | `results/existence.json` |
 | Flow from arbitrary initial data | `python experiments/extensions.py` | `results/extensions.json` |
 | Checks of the lemmas and formulas | `python experiments/checks.py` | `results/checks.json` |
 | Convergence runs | `python experiments/convergence.py` | `results/convergence.json` |

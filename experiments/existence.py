@@ -7,7 +7,9 @@
    a lumpable partition.
 3. Unicyclic graphs: existence, uniqueness, and whether the metric is strictly geodesic.
 4. The closed form for trees attached at one vertex of a cycle.
-5. The circulant graph on Z/23 with steps 1 and 5, where the Einstein metric is not unique.
+5. The circulant graph on Z/23 with steps 1 and 5. It has no nontrivial connected lumpable
+   partition, but two edge-disjoint spanning trees, and its Einstein metric is not unique.
+   This check is exact.
 
 Writes results/existence.json.  Usage:  python experiments/existence.py
 """
@@ -16,6 +18,7 @@ import random
 import sys
 from collections import Counter
 from fractions import Fraction
+from math import lcm
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from llyflow.closed_form import single_vertex_metric
 from llyflow.curvature import SimpleWalk, calK, distances, edge_distances
 from llyflow.flow import hilbert
-from llyflow.graphs import Graph, cycle_edges, random_connected
+from llyflow.graphs import Graph, circulant, cycle_edges, random_connected
 
 
 # ---- lumpable partitions --------------------------------------------------------------
@@ -67,6 +70,59 @@ def lumpable_partitions(G):
     """All nontrivial connected lumpable partitions."""
     return [p for p in partitions(list(range(G.n)))
             if 1 < len(p) < G.n and all(is_connected(G, b) for b in p) and is_lumpable(G, p)]
+
+
+def partitions_joining(G, x, y):
+    """All connected lumpable partitions of a connected graph with x and y in one class, also {V}.
+
+    This is an exhaustive search by backtracking, for graphs with too many partitions to list them
+    all.  It assigns the neighbours of one vertex after the other to the classes.  A branch ends if
+    two vertices of a class step into some class with different probabilities, or if a vertex has
+    no neighbour in its own class although the class contains other vertices.
+    """
+    unit = [lcm(*G.deg) // d for d in G.deg]             # p(v, u), times a common denominator
+    label, size, open_ = [None] * G.n, [0] * G.n, list(G.deg)
+    mass = [[0] * G.n for _ in range(G.n)]               # mass[v][c] = p(v, c), as far as assigned
+    found = []
+
+    def put(v, c, sign):
+        label[v] = c if sign > 0 else None
+        size[c] += sign
+        for u in G.adj[v]:
+            mass[u][c] += sign * unit[u]
+            open_[u] -= sign
+
+    def extend(profile):
+        """profile[c] = mass[v] for the v in c with all neighbours assigned; None at a conflict."""
+        profile = dict(profile)
+        for v, c in enumerate(label):
+            if c is not None and not open_[v]:
+                if size[c] > 1 and not mass[v][c]:
+                    return None
+                profile.setdefault(c, tuple(mass[v]))
+        # Complete rows have the same sum, so they are equal if none exceeds the other anywhere.
+        for v, c in enumerate(label):
+            if c in profile and any(a > b for a, b in zip(mass[v], profile[c])):
+                return None
+        return profile
+
+    def search(classes, profile):
+        if None not in label:
+            found.append([[v for v in range(G.n) if label[v] == c] for c in range(classes)])
+            return
+        v = min((v for v in range(G.n) if label[v] is not None and open_[v]), key=lambda v: open_[v])
+        u = next(u for u in G.adj[v] if label[u] is None)
+        for c in range(classes + 1):
+            put(u, c, 1)
+            extended = extend(profile)
+            if extended is not None:
+                search(max(classes, c + 1), extended)
+            put(u, c, -1)
+
+    put(x, 0, 1)
+    put(y, 0, 1)
+    search(1, {})
+    return [p for p in found if all(is_connected(G, block) for block in p)]
 
 
 # ---- Einstein metrics by iteration --------------------------------------------------------
@@ -176,15 +232,25 @@ def closed_form(trials=400):
             "largest_error": f"{worst:.0e}"}
 
 
-def circulant():
-    """Lengths 1 on the edges x, x+1 and b on the edges x, x+5 of Z/23."""
-    N = 23
-    G = Graph(N, sorted({tuple(sorted((i, (i + s) % N))) for i in range(N) for s in (1, 5)}))
+def circulant_family():
+    """Lengths 1 on the edges x, x+1 and b on the edges x, x+5 of Z/23.
+
+    K is convex on the geodesic cone, and here K >= 0, because the translation by y - x is a
+    transport plan.  So K = 0 for b = 1 and b = 3/2 implies K = 0 for all b in between.  The lengths
+    are multiplied by the denominator of b: the transport problem then has integer data and is
+    solved without rounding.  A nontrivial connected partition has an edge inside a class, and by
+    translation it suffices to consider the edges {0, 1} and {0, 5}.
+    """
+    G = circulant(23, (1, 5))
+    kinds = [[(x, y) for x, y in G.edges if (y - x) % 23 in (s, 23 - s)] for s in (1, 5)]
     out = {}
-    for b in (1.0, 1.25, 1.5, 1.6):
-        w = np.array([1.0 if (y - x) % N in (1, N - 1) else b for x, y in G.edges])
-        assert np.allclose(edge_distances(G, distances(G, w)), w)
-        out[str(b)] = round(float(np.abs(calK(G, w)).max()), 12)
+    for b in (Fraction(1), Fraction(5, 4), Fraction(3, 2), Fraction(8, 5)):
+        w = np.array([b.denominator if e in kinds[0] else b.numerator for e in G.edges])
+        assert np.array_equal(edge_distances(G, distances(G, w)), w)
+        out[f"largest |K| for b = {b}"] = float(np.abs(calK(G, w)).max()) / b.denominator
+    out["edge-disjoint spanning trees"] = sum(Graph(23, kind).is_connected() for kind in kinds)
+    out["nontrivial connected lumpable partitions"] = sum(
+        len(p) > 1 for s in (1, 5) for p in partitions_joining(G, 0, s))
     return out
 
 
@@ -195,7 +261,7 @@ if __name__ == "__main__":
     experiments = {
         "general graphs": lambda: general_graphs(rng), "collapse": lambda: collapse(rng),
         "unicyclic graphs": lambda: unicyclic_graphs(rng), "closed form": closed_form,
-        "circulant: largest |K|": circulant}
+        "circulant graph on Z/23": circulant_family}
     for name, f in experiments.items():
         results[name] = f()
         print(name)
