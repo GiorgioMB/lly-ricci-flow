@@ -30,6 +30,31 @@ def test_transport_agrees_with_linear_program(G, rng):
         assert np.allclose(calK(G, w), calK_lp(G, w), atol=1e-9)
 
 
+def least_matching(cost):
+    """The least cost of a perfect matching, in integers, by dynamic programming over subsets."""
+    best = {0: 0}
+    for row in cost:
+        new = {}
+        for used, value in best.items():
+            for j, c in enumerate(row):
+                if not used >> j & 1:
+                    key = used | 1 << j
+                    new[key] = min(new.get(key, value + c), value + c)
+        best = new
+    return best[(1 << len(cost)) - 1]
+
+
+@pytest.mark.parametrize("G", [gr.cycle(6), gr.complete(4), gr.petersen(), gr.circulant(23, (1, 5))],
+                         ids=lambda G: G.name)
+def test_transport_is_exact_for_integer_lengths(G, rng):
+    """On a d-regular graph mu_x has mass d/(2d) at x and 1/(2d) at each neighbour."""
+    d, w = G.deg[0], rng.integers(1, 20, G.m)
+    D = distances(G, w)
+    for W, (x, y) in zip(SimpleWalk(G).transport(D), G.edges):
+        cost = [[int(D[a, b]) for b in [y] * d + G.adj[y]] for a in [x] * d + G.adj[x]]
+        assert W == least_matching(cost) / (2 * d)
+
+
 def test_complete_graph_has_constant_curvature(rng):
     for n in (3, 4, 5):
         G = gr.complete(n)

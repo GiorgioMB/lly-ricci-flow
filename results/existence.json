@@ -135,10 +135,12 @@
   "unbalanced": 333,
   "largest_error": "2e-16"
  },
- "circulant: largest |K|": {
-  "1.0": 0.0,
-  "1.25": 0.0,
-  "1.5": 0.0,
-  "1.6": 0.05
+ "circulant graph on Z/23": {
+  "largest |K| for b = 1": 0.0,
+  "largest |K| for b = 5/4": 0.0,
+  "largest |K| for b = 3/2": 0.0,
+  "largest |K| for b = 8/5": 0.05,
+  "edge-disjoint spanning trees": 2,
+  "nontrivial connected lumpable partitions": 0
  }
 }
