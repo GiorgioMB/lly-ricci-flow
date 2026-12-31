@@ -1,8 +1,11 @@
 # The Lin–Lu–Yau Ricci flow without surgery: numerical companion
 
-Numerical experiments and exact checks for the paper of the same name by Giorgio Micaletto. All
-theorems of the paper are proved without a computer. The code illustrates them and checks them
-independently.
+Numerical experiments and exact checks for the paper
+
+> Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery: order, convergence, and Einstein metrics on quotient graphs.* 2026.
+
+All theorems of the paper are proved without a computer. The code illustrates them and checks them
+independently. It does not cover Theorem G.
 
 ## Reproduce everything
 
@@ -49,7 +52,8 @@ verifier accepts an equality only if it follows from that symmetry.
 ## How the curvature is computed
 
 The curvature of an edge is computed from the optimal transport problem at idleness 1/2, which
-determines the Lin–Lu–Yau curvature (Liu and Yang, arXiv:2608.05939). For the simple random walk this
+determines the Lin–Lu–Yau curvature (Lemma 2.1 of the paper; for the simple random walk also Loisel and
+Romon, Axioms 3 (2014), 119–139, Proposition 2). For the simple random walk this
 is an assignment problem and involves no solver tolerance. A linear-programming solver is used only
 as a cross-check and for walks that depend on the lengths. It should not be used to integrate the
 flow near an interface between linear pieces: below its feasibility tolerance it follows the wrong

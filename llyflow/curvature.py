@@ -6,7 +6,8 @@ kappa_w(e) * w_e that drives the flow.  They agree on the geodesic cone.
 Two independent routes are implemented.
 
 * ``calK`` solves the optimal transport problem at idleness 1/2, where
-  kappa_LLY = 2 kappa_{1/2} (Liu--Yang, arXiv:2608.05939).  For the simple walk
+  kappa_LLY = 2 kappa_{1/2} (Lemma 2.1 of the paper; for the simple walk also
+  Loisel--Romon, Axioms 3 (2014), 119--139, Proposition 2).  For the simple walk
   all masses are multiples of 1/(2 lcm(d_x, d_y)), so this is an assignment
   problem.  The solver has no feasibility tolerance: the result is exact up to
   rounding, also at points where two linear pieces of the flow meet.
